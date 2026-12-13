@@ -1,0 +1,177 @@
+#
+# EasyLLM - PRETRAINING DATA CONFIGURATION
+#
+
+project:
+  name: easyllm-pretraining
+  seed: 42
+
+#
+# OUTPUT
+#
+
+output:
+  raw_dir: ./data/raw
+  processed_dir: ./data/processed # Will have the sub folders train and validation containing the processed/tokenized/sharded data.
+  manifest: ./data/manifest.json
+
+#
+# TOKENIZER
+#
+
+tokenizer:
+  path: ./tokenizer/easyllm-tokenizer
+  add_bos: false
+  add_eos: true
+
+  # Training the tokenizer
+  vocab_size: 32000
+  min_frequency: 2
+
+  build:
+    total_sample_chars: 20000000
+    seed: 42
+    shuffle_buffer: 10000
+
+#
+# DATASET MIXTURE
+#
+
+training:
+  target_tokens: 6000000000 # The target count of training tokens to generate for pretraining. 
+  # Weight below means percentage so english being 0.75 means 75% of the training tokens will be from the english category, etc.
+  # Use as many datasets as you want, but make sure the weights add up to 1.00 (or 100%).
+
+mixture:
+  strategy: weighted
+  shuffle: true
+  seed: 42
+
+  # Target proportions of the final training token stream.
+  # These are token proportions, NOT document proportions.
+
+  categories:
+
+    english:
+      weight: 1.00
+      enabled: true
+
+    # EXAMPLE: if you were to choose this youd have to set english weight to 0.75
+    # Use the categories you set in datasets below.
+    # mathematics:
+    #   weight: 0.25
+    #   enabled: true
+
+#
+# DATASETS
+#
+
+datasets:
+
+  #
+  # GENERAL ENGLISH - 100%
+  #
+
+  - name: fineweb_edu
+
+    enabled: true
+    category: english
+
+    source:
+      type: huggingface
+      repository: HuggingFaceFW/fineweb-edu
+      config: sample-10BT
+      split: train
+      revision: main
+
+    processing:
+      text_column: text
+      min_characters: 200
+      remove_empty: true
+      deduplicate: true
+
+    download:
+      streaming: true
+      max_samples: null
+
+  #
+  # MATHEMATICS - 25%
+  #
+  # - name: finemath_4plus
+
+  #   enabled: true
+  #   category: mathematics
+
+  #   source:
+  #     type: huggingface
+  #     repository: HuggingFaceTB/finemath
+  #     config: finemath-4plus
+  #     split: train
+  #     revision: main
+
+  #   processing:
+  #     text_column: text
+  #     remove_empty: true
+  #     deduplicate: true
+
+  #   download:
+  #     streaming: true
+  #     max_samples: null
+
+#
+# DATA PROCESSING
+#
+
+processing:
+  shuffle_buffer: 1 # 5000
+  normalize_whitespace: false
+  remove_duplicates: true
+  remove_empty_documents: true
+  dedup_max: 100000
+
+#
+# TOKENIZATION
+#
+
+tokenization:
+  enabled: true
+  workers: 8
+  batch_size: 1000
+
+  concatenate_documents: true
+  add_eos_between_documents: true
+
+#
+# DATASET SPLITTING
+#
+
+splitting:
+  train: 0.99
+  validation: 0.01 # Percentage of data to use for validation
+  seed: 42
+
+#
+# SHARDING
+#
+
+sharding:
+  enabled: true
+  format: binary
+  tokens_per_shard: 100000000
+
+  shuffle_shards: true
+  prevent_shard_reuse: true
+
+#
+# PIPELINE
+#
+
+pipeline:
+  download: true
+  process: true
+  tokenize: true
+  shard: true
+
+  resume: true
+  skip_completed: true
+  verify_downloads: true

@@ -1,0 +1,31 @@
+training:
+  seed: 42
+
+  batch_size: 2
+  gradient_accumulation_steps: 8
+
+  learning_rate: 0.0003
+  weight_decay: 0.1
+  warmup_steps: 2000
+
+  max_steps: 0 # Max number of training steps (limits the amount of the dataset used) Set to 0 to disable.
+  save_steps: 10000
+  eval_steps: 10000
+
+  precision: bf16
+  gradient_checkpointing: false
+
+  min_lr: 0.00003
+
+  log_every: 10
+  use_compile: true
+
+  checkpoint_dir: ./checkpoints
+  model_output_dir: ./models/EasyLLM-output
+  resume_from: null
+
+  generation_test:
+    prompt: "Photosynthesis is the process"
+    tokens: 200
+    temperature: 0.7
+    top_k: 50

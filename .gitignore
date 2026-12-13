@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Pipeline outputs (downloaded/processed data, tokenizer artifacts)
+data/
+tokenizer/
+
+# Logs
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
